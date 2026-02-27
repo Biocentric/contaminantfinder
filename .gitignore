@@ -1,0 +1,25 @@
+# Nextflow work directory
+work/
+.nextflow/
+.nextflow.log*
+results*/
+
+# Singularity cache
+*.sif
+*.img
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+
+# Claude internal
+.claude/

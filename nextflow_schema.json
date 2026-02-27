@@ -1,0 +1,222 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "$id": "https://raw.githubusercontent.com/nf-core/contaminantfinder/master/nextflow_schema.json",
+    "title": "nf-core/contaminantfinder pipeline parameters",
+    "description": "Taxonomic contamination screening of paired-end RNA-Seq FASTQ files",
+    "type": "object",
+    "definitions": {
+
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Define where the pipeline should find input data and save output data.",
+            "required": ["input", "outdir"],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "schema": "assets/schema_input.json",
+                    "description": "Path to comma-separated samplesheet file (sample,fastq_1,fastq_2).",
+                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location.",
+                    "fa_icon": "fas fa-file-csv"
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "The output directory where the results will be saved.",
+                    "fa_icon": "fas fa-folder-open",
+                    "default": "./results"
+                },
+                "multiqc_title": {
+                    "type": "string",
+                    "description": "MultiQC report title.",
+                    "fa_icon": "fas fa-file-signature"
+                },
+                "multiqc_config": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Custom config file to supply to MultiQC.",
+                    "fa_icon": "fas fa-cog"
+                }
+            }
+        },
+
+        "kraken2_options": {
+            "title": "Kraken2 / Bracken options",
+            "type": "object",
+            "fa_icon": "fas fa-dna",
+            "description": "Options for Kraken2 taxonomic classification and Bracken abundance estimation.",
+            "required": ["kraken2_db"],
+            "properties": {
+                "kraken2_db": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Path to Kraken2 database directory.",
+                    "help_text": "Must contain hash.k2d, opts.k2d, and taxo.k2d files. Recommended: PlusPFP database (bacteria, archaea, viral, fungi, plant, human). Current builds (Oct 2025) available at https://benlangmead.github.io/aws-indexes/k2 — e.g. k2_pluspfp_20251015 (~159 GB) or k2_standard_08_GB_20251015 (~5.5 GB for testing).",
+                    "fa_icon": "fas fa-database"
+                },
+                "skip_bracken": {
+                    "type": "boolean",
+                    "description": "Skip Bracken abundance re-estimation step.",
+                    "default": false,
+                    "fa_icon": "fas fa-forward"
+                },
+                "bracken_readlen": {
+                    "type": "integer",
+                    "description": "Read length to use for Bracken (must match the value used when building the Bracken database).",
+                    "default": 150,
+                    "fa_icon": "fas fa-ruler-horizontal"
+                },
+                "bracken_level": {
+                    "type": "string",
+                    "description": "Taxonomic level for Bracken re-estimation.",
+                    "default": "S",
+                    "enum": ["D", "P", "C", "O", "F", "G", "S"],
+                    "help_text": "S = species (default), G = genus, F = family, O = order, C = class, P = phylum, D = domain",
+                    "fa_icon": "fas fa-sitemap"
+                }
+            }
+        },
+
+        "blast_options": {
+            "title": "BLAST options",
+            "type": "object",
+            "fa_icon": "fas fa-search",
+            "description": "Options for BLAST alignment of unclassified reads against the NT database.",
+            "properties": {
+                "skip_blast": {
+                    "type": "boolean",
+                    "description": "Skip the BLAST step (recommended if NT database is not available).",
+                    "default": false,
+                    "fa_icon": "fas fa-forward"
+                },
+                "blast_db": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Path to directory containing BLAST NT database files.",
+                    "help_text": "The directory should contain nt.nal (or nt.nsi) and the associated volume files. Download with: update_blastdb.pl --decompress nt",
+                    "fa_icon": "fas fa-database"
+                },
+                "blast_db_name": {
+                    "type": "string",
+                    "description": "Name of the BLAST database within the blast_db directory.",
+                    "default": "nt",
+                    "fa_icon": "fas fa-tag"
+                },
+                "blast_max_reads": {
+                    "type": "integer",
+                    "description": "Maximum number of unclassified reads to BLAST per sample (random subsample).",
+                    "default": 2000,
+                    "minimum": 100,
+                    "maximum": 50000,
+                    "fa_icon": "fas fa-random"
+                },
+                "blast_evalue": {
+                    "type": "string",
+                    "description": "E-value threshold for BLAST hits.",
+                    "default": "1e-5",
+                    "fa_icon": "fas fa-filter"
+                }
+            }
+        },
+
+        "trimming_options": {
+            "title": "Read trimming options",
+            "type": "object",
+            "fa_icon": "fas fa-cut",
+            "description": "Options for fastp adapter trimming and quality filtering.",
+            "properties": {
+                "fastp_min_length": {
+                    "type": "integer",
+                    "description": "Minimum read length after trimming (reads shorter than this are discarded).",
+                    "default": 50,
+                    "fa_icon": "fas fa-ruler"
+                },
+                "fastp_qualified_quality": {
+                    "type": "integer",
+                    "description": "Phred quality score threshold for base quality filtering.",
+                    "default": 15,
+                    "fa_icon": "fas fa-tachometer-alt"
+                }
+            }
+        },
+
+        "generic_options": {
+            "title": "Generic options",
+            "type": "object",
+            "fa_icon": "fas fa-file-import",
+            "description": "Less common options for the pipeline, typically set in a config file.",
+            "properties": {
+                "help": {
+                    "type": "boolean",
+                    "description": "Display help text.",
+                    "fa_icon": "fas fa-question-circle",
+                    "hidden": true
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "default": "copy",
+                    "description": "Method used to save pipeline results to output directory.",
+                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "fa_icon": "fas fa-copy"
+                },
+                "monochrome_logs": {
+                    "type": "boolean",
+                    "description": "Do not use coloured log outputs.",
+                    "fa_icon": "fas fa-palette",
+                    "hidden": true
+                },
+                "validate_params": {
+                    "type": "boolean",
+                    "description": "Boolean whether to validate parameters against the schema at runtime.",
+                    "default": true,
+                    "fa_icon": "fas fa-check-square",
+                    "hidden": true
+                }
+            }
+        },
+
+        "max_job_request_options": {
+            "title": "Max job request options",
+            "type": "object",
+            "fa_icon": "fab fa-acquisitions-incorporated",
+            "description": "Set the top limit for requested resources for any single job.",
+            "help_text": "If you are running on a smaller system, a pipeline step requesting more resources than are available may cause the Nextflow to stop the run with an error. These options allow you to cap the maximum resources requested by any single job so that the pipeline will run on your system.",
+            "properties": {
+                "max_cpus": {
+                    "type": "integer",
+                    "description": "Maximum number of CPUs that can be requested for any single job.",
+                    "default": 16,
+                    "fa_icon": "fas fa-microchip",
+                    "minimum": 1
+                },
+                "max_memory": {
+                    "type": "string",
+                    "description": "Maximum amount of memory that can be requested for any single job.",
+                    "default": "128.GB",
+                    "fa_icon": "fas fa-memory",
+                    "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$"
+                },
+                "max_time": {
+                    "type": "string",
+                    "description": "Maximum amount of time that can be requested for any single job.",
+                    "default": "240.h",
+                    "fa_icon": "far fa-clock",
+                    "pattern": "^(\\d+\\.?\\s*(s|m|h|d|day)\\s*)+$"
+                }
+            }
+        }
+    },
+
+    "allOf": [
+        { "$ref": "#/definitions/input_output_options"    },
+        { "$ref": "#/definitions/kraken2_options"         },
+        { "$ref": "#/definitions/blast_options"           },
+        { "$ref": "#/definitions/trimming_options"        },
+        { "$ref": "#/definitions/generic_options"         },
+        { "$ref": "#/definitions/max_job_request_options" }
+    ]
+}
